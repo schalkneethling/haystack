@@ -6,7 +6,8 @@
     "**/dist/**",
     "**/dist-types/**",
     "dist-web/**",
-    "node_modules/**"
+    "node_modules/**",
+    ".claude/worktrees/**"
   ],
   "plugins": [
     "stylelint-order",
