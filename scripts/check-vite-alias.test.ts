@@ -1,8 +1,11 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { annotation, evaluateWorkspace, main } from "./check-vite-alias.ts";
+import { annotation, evaluateWorkspace, main, run } from "./check-vite-alias.ts";
 
 /** A pnpm-workspace.yaml laid out like the real one, with the catalog entries under test. */
 const workspace = (vitePlus?: string, vite?: string) =>
@@ -126,7 +129,7 @@ describe("evaluateWorkspace", () => {
   });
 
   it("reads a file that starts with a byte order mark", () => {
-    const text = `﻿catalog:\n  vite: ${CORE_1_8}\n  vite-plus: 1.8.0\n`;
+    const text = `\uFEFFcatalog:\n  vite: ${CORE_1_8}\n  vite-plus: 1.8.0\n`;
     expect(evaluateWorkspace(text, { version: "1.8.0", vite: CORE_1_8 })).toMatchObject({
       ok: true,
     });
@@ -174,15 +177,6 @@ describe("annotation", () => {
 });
 
 describe("main", () => {
-  it("passes on this repository's own pnpm-workspace.yaml and installed vite-plus", () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
-    const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-    expect(
-      main(read("../pnpm-workspace.yaml"), read("../node_modules/vite-plus/package.json"), {}),
-    ).toBe(0);
-    log.mockRestore();
-  });
-
   it("returns 0 and prints to stdout when the alias matches", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     expect(main(workspace("1.8.0", CORE_1_8), manifest("1.8.0", CORE_1_8), {})).toBe(0);
@@ -222,9 +216,31 @@ describe("main", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(main(workspace("1.8.0", CORE_1_8), manifest("1.8.0"), {})).toBe(1);
     expect(error.mock.calls[0]?.[0]).toBe(
-      "node_modules/vite-plus/package.json has no version or no `vite` dependency, so the check " +
+      "node_modules/vite-plus/package.json has no `vite` dependency, so the check " +
         "can't tell which vite-plus-core build the alias must name.",
     );
+    error.mockRestore();
+  });
+
+  it("fails when the installed vite-plus manifest has no version", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const noVersion = JSON.stringify({ name: "vite-plus", dependencies: { vite: CORE_1_8 } });
+    expect(main(workspace("1.8.0", CORE_1_8), noVersion, {})).toBe(1);
+    expect(error.mock.calls[0]?.[0]).toBe(
+      "node_modules/vite-plus/package.json has no version, so the check can't tell " +
+        "whether the installed vite-plus is the catalog's.",
+    );
+    error.mockRestore();
+  });
+
+  it("treats JSON that is not an object as a manifest with no version", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(main(workspace("1.8.0", CORE_1_8), "null", {})).toBe(1);
+    expect(main(workspace("1.8.0", CORE_1_8), "[]", {})).toBe(1);
+    expect(error.mock.calls.map((call) => call[0])).toEqual([
+      expect.stringContaining("has no version"),
+      expect.stringContaining("has no version"),
+    ]);
     error.mockRestore();
   });
 
@@ -233,6 +249,75 @@ describe("main", () => {
     expect(main(workspace("1.8.0", CORE_1_8), "{ not json", {})).toBe(1);
     expect(error.mock.calls[0]?.[0]).toMatch(
       /^node_modules\/vite-plus\/package\.json is not valid JSON: /,
+    );
+    error.mockRestore();
+  });
+});
+
+describe("run", () => {
+  /** Marks a path that `withRoot` creates as a folder instead of a file. */
+  const FOLDER = Symbol("folder");
+
+  /** A temporary repository root holding the given files, removed after the callback. */
+  const withRoot = (
+    files: Record<string, string | typeof FOLDER>,
+    callback: (root: URL) => void,
+  ) => {
+    const dir = mkdtempSync(join(tmpdir(), "haystack-vite-alias-"));
+    try {
+      for (const [path, content] of Object.entries(files)) {
+        const full = join(dir, path);
+        if (content === FOLDER) {
+          mkdirSync(full, { recursive: true });
+        } else {
+          mkdirSync(join(full, ".."), { recursive: true });
+          writeFileSync(full, content);
+        }
+      }
+      callback(pathToFileURL(`${dir}/`));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it("passes on this repository's own pnpm-workspace.yaml and installed vite-plus", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(run(new URL("../", import.meta.url), {})).toBe(0);
+    log.mockRestore();
+  });
+
+  it("reads both files from the given root", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    withRoot(
+      {
+        "pnpm-workspace.yaml": workspace("1.8.0", CORE_1_8),
+        "node_modules/vite-plus/package.json": manifest("1.8.0", CORE_1_8),
+      },
+      (root) => expect(run(root, {})).toBe(0),
+    );
+    log.mockRestore();
+  });
+
+  it("says to install first when node_modules/vite-plus/package.json does not exist", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    withRoot({ "pnpm-workspace.yaml": workspace("1.8.0", CORE_1_8) }, (root) =>
+      expect(run(root, {})).toBe(1),
+    );
+    expect(error.mock.calls[0]?.[0]).toMatch(/was not found\. .*run `vp install` first\.$/);
+    error.mockRestore();
+  });
+
+  it("fails with a plain message when the manifest path can't be read", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    withRoot(
+      {
+        "pnpm-workspace.yaml": workspace("1.8.0", CORE_1_8),
+        "node_modules/vite-plus/package.json": FOLDER,
+      },
+      (root) => expect(run(root, {})).toBe(1),
+    );
+    expect(error.mock.calls[0]?.[0]).toMatch(
+      /^node_modules\/vite-plus\/package\.json could not be read: EISDIR/,
     );
     error.mockRestore();
   });

@@ -15,7 +15,7 @@
  * (#267, #309). Locally, after `vp install`: `node scripts/check-vite-alias.ts`.
  *
  * The decision logic is a pure function of the two files' text, tested without touching
- * the real files. Only the entry point at the bottom reads them. pnpm-workspace.yaml is
+ * the real files. Only `run` reads them, from the repository root it is given. pnpm-workspace.yaml is
  * read line by line instead of with a YAML parser, so the check needs nothing but Node.js.
  */
 
@@ -157,11 +157,19 @@ function readInstalled(
     version?: unknown;
     dependencies?: { vite?: unknown };
   };
-  if (typeof version !== "string" || typeof dependencies?.vite !== "string") {
+  if (typeof version !== "string") {
     return {
       ok: false,
       message:
-        `${MANIFEST_PATH} has no version or no \`vite\` dependency, so the check ` +
+        `${MANIFEST_PATH} has no version, so the check can't tell ` +
+        "whether the installed vite-plus is the catalog's.",
+    };
+  }
+  if (typeof dependencies?.vite !== "string") {
+    return {
+      ok: false,
+      message:
+        `${MANIFEST_PATH} has no \`vite\` dependency, so the check ` +
         "can't tell which vite-plus-core build the alias must name.",
     };
   }
@@ -204,20 +212,29 @@ export function main(
   return 1;
 }
 
-/** The file's text, or `undefined` when it does not exist. Other read errors are thrown. */
-function readIfPresent(url: URL): string | undefined {
+/**
+ * Reads pnpm-workspace.yaml and the installed vite-plus's manifest from the repository
+ * root, then runs the check. A missing manifest gets the "run `vp install` first" message;
+ * a manifest that exists but can't be read fails with the reason.
+ */
+export function run(
+  root: URL,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): number {
+  let manifestText: string | undefined;
   try {
-    return readFileSync(url, "utf8");
+    manifestText = readFileSync(new URL(MANIFEST_PATH, root), "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-    throw error;
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      console.error(
+        `${MANIFEST_PATH} could not be read: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return 1;
+    }
   }
+  return main(readFileSync(new URL("pnpm-workspace.yaml", root), "utf8"), manifestText, env);
 }
 
 if (import.meta.main) {
-  const root = new URL("../", import.meta.url);
-  process.exitCode = main(
-    readFileSync(new URL("pnpm-workspace.yaml", root), "utf8"),
-    readIfPresent(new URL(MANIFEST_PATH, root)),
-  );
+  process.exitCode = run(new URL("../", import.meta.url));
 }

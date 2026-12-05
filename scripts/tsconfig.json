@@ -1,5 +1,5 @@
-// The repository scripts, which run in plain Node and import no installed packages, so they can
-// run without a build step. They are checked with Node's types, as evals/ is.
+// The repository scripts, which run in plain Node without a build step. The scripts themselves,
+// not their tests, import no installed packages. They are checked with Node's types, as evals/ is.
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
