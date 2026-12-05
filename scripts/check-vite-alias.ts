@@ -1,29 +1,32 @@
 /**
  * The vite alias check: fails when the `vite` alias in pnpm-workspace.yaml's catalog
- * names a different `@voidzero-dev/vite-plus-core` version than `vite-plus`, and says
- * what to change.
+ * names a different build than the `vite` dependency that the installed `vite-plus`
+ * declares, and says what to change.
  *
- * Vite+ needs `vite` to resolve to the core package of its own version, so the catalog
- * pins `vite: npm:@voidzero-dev/vite-plus-core@<version>` next to `vite-plus: <version>`.
- * Dependabot bumps only `vite-plus` and leaves the alias behind (commit eaa3bad, 1.1.0
- * to 1.4.0), which installs two copies of Vite and fails the type check of
- * apps/worker/vite.config.ts. CI runs this check before installing anything, so such a
- * pull request fails in seconds with the fix in the message. Locally:
- * `node scripts/check-vite-alias.ts`.
+ * Vite+ needs `vite` to resolve to the `@voidzero-dev/vite-plus-core` build it depends on,
+ * so the catalog pins `vite: npm:@voidzero-dev/vite-plus-core@<version>` next to
+ * `vite-plus: <version>`. Up to vite-plus 1.6 the two had the same version number; from
+ * 1.7.0 on they don't (vite-plus 1.8.0 depends on vite-plus-core 8.3.8001), so the check
+ * reads the build from vite-plus's own package.json instead of deriving it. Dependabot
+ * bumps only `vite-plus` and leaves the alias behind (commit eaa3bad, 1.1.0 to 1.4.0; #304,
+ * 1.4.0 to 1.8.0), which installs two copies of Vite and fails the type check of
+ * apps/worker/vite.config.ts. CI runs this check straight after installing, before
+ * anything slower, so such a pull request fails early with the fix in the message
+ * (#267, #309). Locally, after `vp install`: `node scripts/check-vite-alias.ts`.
  *
- * The decision logic is a pure function of the file's text, tested without touching the
- * real file. Only `main` reads it. The file is read line by line instead of with a YAML
- * parser, because this check runs before dependencies are installed.
+ * The decision logic is a pure function of the two files' text, tested without touching
+ * the real files. Only the entry point at the bottom reads them. pnpm-workspace.yaml is
+ * read line by line instead of with a YAML parser, so the check needs nothing but Node.js.
  */
 
 import { readFileSync } from "node:fs";
 
-/** The package that `vite` must be an alias for. */
-const CORE_PACKAGE = "@voidzero-dev/vite-plus-core";
+/** Where the installed vite-plus's manifest is, relative to the repository root. */
+const MANIFEST_PATH = "node_modules/vite-plus/package.json";
 
 /**
- * An exact version, such as `1.4.0` or `1.5.0-beta.1`. The alias must name one
- * version, so a range in `vite-plus` cannot be copied into it.
+ * An exact version, such as `1.8.0` or `1.9.0-beta.1`. The installed vite-plus has one
+ * version, so a range in the catalog cannot be compared with it.
  */
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -35,10 +38,8 @@ export type CheckOutcome =
 /** A catalog entry's value and its 1-based line in the file. */
 type Entry = { value: string; line: number };
 
-/** The alias value that matches a given `vite-plus` version. */
-export function expectedAlias(version: string): string {
-  return `npm:${CORE_PACKAGE}@${version}`;
-}
+/** What the installed vite-plus declares: its version and its `vite` dependency. */
+export type InstalledVitePlus = { version: string; vite: string };
 
 /** Removes a trailing comment and the quotes around a YAML scalar. */
 function scalar(raw: string): string {
@@ -78,8 +79,11 @@ function readCatalog(text: string): Map<string, Entry> {
   return entries;
 }
 
-/** Decides from pnpm-workspace.yaml's text whether the catalog's alias matches `vite-plus`. */
-export function evaluateWorkspace(text: string): CheckOutcome {
+/**
+ * Decides from pnpm-workspace.yaml's text whether the catalog's `vite` alias is the build
+ * that the installed vite-plus depends on.
+ */
+export function evaluateWorkspace(text: string, installed: InstalledVitePlus): CheckOutcome {
   const catalog = readCatalog(text);
   const vitePlus = catalog.get("vite-plus");
   if (vitePlus === undefined) {
@@ -92,26 +96,76 @@ export function evaluateWorkspace(text: string): CheckOutcome {
       line: vitePlus.line,
       message:
         `pnpm-workspace.yaml gives vite-plus as "${version}", which is not an exact version. ` +
-        "Pin vite-plus to one version, such as 1.4.0, so the vite alias can name the same version.",
+        "Pin vite-plus to one version, such as 1.8.0, so the check can compare it with the installed one.",
+    };
+  }
+  // The manifest describes whatever is installed, which is the catalog's version only after
+  // an install. Comparing against another version's manifest would name the wrong build.
+  if (installed.version !== version) {
+    return {
+      ok: false,
+      line: vitePlus.line,
+      message:
+        `pnpm-workspace.yaml pins vite-plus ${version}, but the installed vite-plus is ${installed.version}. ` +
+        "Run `vp install`, then run this check again.",
     };
   }
 
-  const expected = expectedAlias(version);
+  const expected = installed.vite;
   const actual = catalog.get("vite")?.value;
   if (actual === expected) {
-    return { ok: true, message: `The vite alias matches vite-plus ${version}.` };
+    return {
+      ok: true,
+      message: `The vite alias matches the core build that vite-plus ${version} depends on (${expected}).`,
+    };
   }
   return {
     ok: false,
     // The line to change: the alias when it exists, otherwise vite-plus, next to where it goes.
     line: (catalog.get("vite") ?? vitePlus).line,
     message:
-      `pnpm-workspace.yaml pins vite-plus ${version}, but ` +
+      `vite-plus ${version} depends on "${expected}", but ` +
       `${actual === undefined ? "the catalog has no `vite` entry" : `the vite alias is "${actual}"`}. ` +
-      "Vite+ needs both to name the same version, or the build installs two copies of Vite. " +
+      "The alias must name the same build, or the install has two copies of Vite. " +
       `Set \`vite: ${expected}\` in the catalog, run \`vp install\`, ` +
       "and commit pnpm-workspace.yaml and pnpm-lock.yaml.",
   };
+}
+
+/** Reads the version and the `vite` dependency from the installed vite-plus's package.json. */
+function readInstalled(
+  manifestText: string | undefined,
+): { ok: true; installed: InstalledVitePlus } | { ok: false; message: string } {
+  if (manifestText === undefined) {
+    return {
+      ok: false,
+      message:
+        `${MANIFEST_PATH} was not found. This check reads the vite dependency ` +
+        "that the installed vite-plus declares, so run `vp install` first.",
+    };
+  }
+  let manifest: unknown;
+  try {
+    manifest = JSON.parse(manifestText);
+  } catch (error) {
+    return {
+      ok: false,
+      message: `${MANIFEST_PATH} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+  const { version, dependencies } = (manifest ?? {}) as {
+    version?: unknown;
+    dependencies?: { vite?: unknown };
+  };
+  if (typeof version !== "string" || typeof dependencies?.vite !== "string") {
+    return {
+      ok: false,
+      message:
+        `${MANIFEST_PATH} has no version or no \`vite\` dependency, so the check ` +
+        "can't tell which vite-plus-core build the alias must name.",
+    };
+  }
+  return { ok: true, installed: { version, vite: dependencies.vite } };
 }
 
 /**
@@ -126,15 +180,20 @@ export function annotation(message: string, line?: number): string {
 }
 
 /**
- * Runs the check on the given pnpm-workspace.yaml text, prints the outcome, and returns
- * the process exit code. Inside GitHub Actions a failure is also printed as an
- * annotation, so it shows on the pull request.
+ * Runs the check on the given pnpm-workspace.yaml text and installed vite-plus manifest
+ * text (`undefined` when the file is missing), prints the outcome, and returns the
+ * process exit code. Inside GitHub Actions a failure is also printed as an annotation,
+ * so it shows on the pull request.
  */
 export function main(
-  text: string,
+  workspaceText: string,
+  manifestText: string | undefined,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): number {
-  const outcome = evaluateWorkspace(text);
+  const read = readInstalled(manifestText);
+  const outcome: CheckOutcome = read.ok
+    ? evaluateWorkspace(workspaceText, read.installed)
+    : { ok: false, message: read.message };
   if (outcome.ok) {
     console.log(outcome.message);
     return 0;
@@ -145,6 +204,20 @@ export function main(
   return 1;
 }
 
+/** The file's text, or `undefined` when it does not exist. Other read errors are thrown. */
+function readIfPresent(url: URL): string | undefined {
+  try {
+    return readFileSync(url, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
 if (import.meta.main) {
-  process.exitCode = main(readFileSync(new URL("../pnpm-workspace.yaml", import.meta.url), "utf8"));
+  const root = new URL("../", import.meta.url);
+  process.exitCode = main(
+    readFileSync(new URL("pnpm-workspace.yaml", root), "utf8"),
+    readIfPresent(new URL(MANIFEST_PATH, root)),
+  );
 }
