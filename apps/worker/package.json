@@ -26,13 +26,13 @@
   "dependencies": {
     "@haystack/schemas": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "entities": "^8.1.0",
+    "entities": "^9.0.0",
     "oauth4webapi": "^3.8.8",
     "valibot": "^1.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@cloudflare/vite-plugin": "^1.67.0",
+    "@cloudflare/vite-plugin": "^1.70.2",
     "@guidepup/guidepup": "^0.40.0",
     "@guidepup/playwright": "^0.21.0",
     "@guidepup/setup": "^0.29.3",
@@ -42,10 +42,10 @@
     "@varlock/1password-plugin": "^2.0.6",
     "@varlock/cloudflare-integration": "^1.6.3",
     "drizzle-kit": "^0.31.11",
-    "html-validate": "^11.18.0",
-    "msw": "^3.0.3",
+    "html-validate": "^11.21.0",
+    "msw": "^3.0.8",
     "varlock": "^1.24.0",
     "vite": "catalog:",
-    "wrangler": "4.156.2"
+    "wrangler": "4.169.0"
   }
 }
