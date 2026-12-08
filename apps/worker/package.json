@@ -46,6 +46,6 @@
     "msw": "^3.0.8",
     "varlock": "^1.24.0",
     "vite": "catalog:",
-    "wrangler": "4.169.0"
+    "wrangler": "4.169.1"
   }
 }
