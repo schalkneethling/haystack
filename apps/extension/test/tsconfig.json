@@ -1,4 +1,5 @@
-// Node-side code in this package: the build, the tests, the browser tests, and the tool configs.
+// Node-side code in this package: the build, the tests, and the tool configs. The browser tests
+// have their own program in e2e/.
 // It keeps the popup's DOM library, because the tests import the popup's modules.
 {
   "extends": "../tsconfig.json",
@@ -8,7 +9,6 @@
   "include": [
     ".",
     "../src",
-    "../e2e",
     "../build.ts",
     "../icons.ts",
     "../manifest.ts",

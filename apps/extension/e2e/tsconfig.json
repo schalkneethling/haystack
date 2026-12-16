@@ -1,0 +1,10 @@
+// The browser tests, which run in Node and load the extension. They keep the popup's DOM library
+// for their `page.evaluate` callbacks, and need `chrome` because fixtures.ts imports ../build.ts,
+// whose manifest.ts uses `chrome.runtime.ManifestV3`.
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "chrome"]
+  },
+  "include": ["."]
+}

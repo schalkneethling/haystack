@@ -21,8 +21,9 @@ export default defineConfig({
   // the next test in the same job started it normally, so a retry absorbs that. Playwright
   // reports a test that passed on retry as flaky.
   retries: 1,
-  // CI passes --forbid-only and --reporter=list,github, so this file needs no Node globals: the
-  // pre-commit check type-checks it on its own, without Node's types.
+  // CI passes --forbid-only and --reporter=list,github on the command line. This file avoided
+  // `process` because the pre-commit check could not see Node's types (#59). It can now (#172),
+  // so #318 moves this to `process.env.CI`, as playwright.config.ts does.
   reporter: "list",
   use: { trace: "retain-on-failure", video: "retain-on-failure" },
   // Playwright's WebKit, the closest Playwright browser to Safari. The sign-in check runs first,
