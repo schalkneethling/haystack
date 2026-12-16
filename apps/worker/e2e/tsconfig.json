@@ -1,0 +1,10 @@
+// The browser tests, which run in Node. Their `page.evaluate` callbacks run in the page, so the
+// DOM library is here too.
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["."]
+}
