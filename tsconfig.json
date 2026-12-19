@@ -1,4 +1,22 @@
+// Lists every TypeScript project, so that `vp check` type-checks each file in the program meant
+// for it. The type checker takes the nearest tsconfig.json that includes a file, then that
+// config's references, then the same search in each parent folder. A file outside every program
+// gets default options, without this project's `strict`, `lib` and `types` (#172).
+// scripts/tsconfig-coverage.test.ts fails when a tracked TypeScript file is in none of these.
 {
-  "extends": "./tsconfig.base.json",
-  "include": ["vite.config.ts"]
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.vite-config.json" },
+    { "path": "./scripts" },
+    { "path": "./evals" },
+    { "path": "./packages/schemas" },
+    { "path": "./packages/schemas/test" },
+    { "path": "./apps/web" },
+    { "path": "./apps/worker" },
+    { "path": "./apps/worker/test" },
+    { "path": "./apps/worker/e2e" },
+    { "path": "./apps/extension" },
+    { "path": "./apps/extension/test" },
+    { "path": "./apps/extension/e2e" }
+  ]
 }
