@@ -48,8 +48,10 @@ describe("tsconfig coverage", () => {
   // tsconfig.json that includes it, then that config's references, then the same search in each
   // parent folder's tsconfig.json. A file that no program includes is checked in an inferred
   // program with default options instead, without this project's `strict`, `lib` and `types`
-  // (#172). Listing every project in the root tsconfig.json's references lets that search reach
-  // the program that includes the file, for a single staged file and for the full run alike.
+  // (#172). Reaching every project from the root tsconfig.json's references, directly or through
+  // a referenced config's own references, lets that search find the program that includes the
+  // file, for a single staged file and for the full run alike. `vp check` follows nested
+  // references, checked with a three-level chain while reviewing #321.
   let configs: ReturnType<typeof referencedConfigs>;
   beforeAll(() => {
     configs = referencedConfigs();
@@ -58,6 +60,10 @@ describe("tsconfig coverage", () => {
   // It covers TypeScript files only: JavaScript is type-checked only where a project sets
   // `checkJs`, as apps/web does.
   it("includes every TypeScript file in a project that the root tsconfig.json references", () => {
+    // The root config only lists references. If it lost `files: []`, TypeScript's default include
+    // would give it every file, and counting those as covered would make this test pass vacuously.
+    expect(configs.get("tsconfig.json")?.files ?? []).toEqual([]);
+
     const covered = new Set(
       [...configs].flatMap(([config, { files = [] }]) =>
         files.map((file) => relative(root, resolve(root, dirname(config), file))),
