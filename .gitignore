@@ -47,6 +47,9 @@ apps/worker/backups/
 # Agent worktrees: full checkouts of other branches, created under .claude/worktrees/
 .claude/worktrees/
 
+# TypeScript build state from `tsc --build` (scripts/check-types.ts)
+*.tsbuildinfo
+
 # Playwright output
 test-results/
 playwright-report/

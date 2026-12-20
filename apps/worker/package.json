@@ -33,6 +33,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "5.20261127.1",
     "@guidepup/guidepup": "^0.40.0",
     "@guidepup/playwright": "^0.21.0",
     "@guidepup/setup": "^0.29.3",

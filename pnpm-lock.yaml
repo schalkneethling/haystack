@@ -253,7 +253,7 @@ importers:
         version: link:../../packages/schemas
       drizzle-orm:
         specifier: ^0.45.4
-        version: 0.45.4
+        version: 0.45.4(@cloudflare/workers-types@5.20261127.1)
       entities:
         specifier: ^9.0.0
         version: 9.0.0
@@ -269,7 +269,10 @@ importers:
         version: 4.14.0(playwright-core@1.64.1)
       '@cloudflare/vite-plugin':
         specifier: ^1.70.2
-        version: 1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1))
+        version: 1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1))
+      '@cloudflare/workers-types':
+        specifier: 5.20261127.1
+        version: 5.20261127.1
       '@guidepup/guidepup':
         specifier: ^0.40.0
         version: 0.40.0(supports-color@10.2.2)
@@ -293,7 +296,7 @@ importers:
         version: 2.0.6(varlock@1.24.0)
       '@varlock/cloudflare-integration':
         specifier: ^1.6.3
-        version: 1.6.3(@cloudflare/vite-plugin@1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(varlock@1.24.0)(wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1))
+        version: 1.6.3(@cloudflare/vite-plugin@1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(varlock@1.24.0)(wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1))
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
@@ -311,7 +314,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)'
       wrangler:
         specifier: 4.169.0
-        version: 4.169.0(@types/node@25.9.9)(vitest@5.1.1)
+        version: 4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1)
 
   evals:
     dependencies:
@@ -448,6 +451,9 @@ packages:
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
+
+  '@cloudflare/workers-types@5.20261127.1':
+    resolution: {integrity: sha512-G0vZByiP+V6JvPdyf1d7kPYow3yOk4vZV0PRiFhBeRjVjCT1uVJurKTpJca2WVTnb2TsicHdpC3KeHhwSciIlg==}
 
   '@cloudflare/workers-utils@0.58.0':
     resolution: {integrity: sha512-Mib8I2ijrBIm7mEykEYq369kOHtJvHIwhUh4n6w+RSuOL8LeXCHRXTKt8luE8irRM9d35kYlG+crDKjE7PQj6g==}
@@ -4900,13 +4906,13 @@ snapshots:
     optionalDependencies:
       workerd: 1.20261127.1
 
-  '@cloudflare/vite-plugin@1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1))':
+  '@cloudflare/vite-plugin@1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1))':
     dependencies:
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261127.1)
       miniflare: 5.20261123.1-beta(@types/node@25.9.9)
       unenv: 2.0.0-rc.24
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)'
-      wrangler: 4.169.0(@types/node@25.9.9)(vitest@5.1.1)
+      wrangler: 4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1)
       ws: 8.22.0
     transitivePeerDependencies:
       - '@types/node'
@@ -4944,6 +4950,8 @@ snapshots:
 
   '@cloudflare/workerd-windows-64@1.20261127.1':
     optional: true
+
+  '@cloudflare/workers-types@5.20261127.1': {}
 
   '@cloudflare/workers-utils@0.58.0(vitest@5.1.1)':
     dependencies:
@@ -6090,13 +6098,13 @@ snapshots:
     dependencies:
       varlock: 1.24.0
 
-  '@varlock/cloudflare-integration@1.6.3(@cloudflare/vite-plugin@1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(varlock@1.24.0)(wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1))':
+  '@varlock/cloudflare-integration@1.6.3(@cloudflare/vite-plugin@1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1)))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(varlock@1.24.0)(wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1))':
     dependencies:
       varlock: 1.24.0
     optionalDependencies:
-      '@cloudflare/vite-plugin': 1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1))
+      '@cloudflare/vite-plugin': 1.70.2(@types/node@25.9.9)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(workerd@1.20261127.1)(wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1))
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@25.9.9)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)'
-      wrangler: 4.169.0(@types/node@25.9.9)(vitest@5.1.1)
+      wrangler: 4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1)
 
   '@varlock/native-helper-darwin@1.24.0':
     optional: true
@@ -6751,7 +6759,9 @@ snapshots:
       esbuild: 0.25.12
       tsx: 4.23.15
 
-  drizzle-orm@0.45.4: {}
+  drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261127.1):
+    optionalDependencies:
+      '@cloudflare/workers-types': 5.20261127.1
 
   dunder-proto@1.0.1:
     dependencies:
@@ -8647,6 +8657,32 @@ snapshots:
       '@cloudflare/workerd-linux-64': 1.20261127.1
       '@cloudflare/workerd-linux-arm64': 1.20261127.1
       '@cloudflare/workerd-windows-64': 1.20261127.1
+
+  wrangler@4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@25.9.9)(vitest@5.1.1):
+    dependencies:
+      '@cloudflare/kv-asset-handler': 0.5.1
+      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261127.1)
+      '@cloudflare/workers-utils': 0.58.0(vitest@5.1.1)
+      '@cspotcode/source-map-support': 0.8.1
+      '@types/yargs': 17.0.24
+      cloudflare: 5.2.0
+      devtools-protocol: 0.0.1182435
+      esbuild: 0.28.2
+      miniflare: 5.20261127.0-beta(@types/node@25.9.9)
+      path-to-regexp: 6.3.0
+      undici: 7.30.2
+      unenv: 2.0.0-rc.24
+      workerd: 1.20261127.1
+    optionalDependencies:
+      '@cloudflare/workers-types': 5.20261127.1
+      fsevents: 2.3.3
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - encoding
+      - kerberos
+      - utf-8-validate
+      - vitest
 
   wrangler@4.169.0(@types/node@25.9.9)(vitest@5.1.1):
     dependencies:

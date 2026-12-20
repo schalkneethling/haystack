@@ -1,10 +1,13 @@
 // Node-side code in this package: the tests and the tool configs. The browser tests have their
 // own program in e2e/, which adds the DOM library for their `page.evaluate` callbacks.
+// Worker source is read through the Worker project's declarations, with the Workers types those
+// name from workers-globals.d.ts.
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"]
   },
+  "references": [{ "path": ".." }],
   "include": [
     ".",
     "../vite.config.ts",
