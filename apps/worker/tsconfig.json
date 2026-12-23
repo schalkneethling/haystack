@@ -1,7 +1,17 @@
+// The Worker, which runs in workerd with the Workers types from worker-configuration.d.ts. The
+// Node programs that import Worker source (test/, e2e/ and the extension's e2e/) reference this
+// project, so they read its modules as declarations instead of compiling them with Node's
+// globals (#322). `tsc --build` writes those declarations to node_modules/.cache, and nothing
+// else: the Worker is bundled by Vite.
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": []
+    "types": [],
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declarationDir": "../../node_modules/.cache/tsbuild/worker",
+    "tsBuildInfoFile": "../../node_modules/.cache/tsbuild/worker.tsbuildinfo"
   },
   "include": ["src", "worker-configuration.d.ts"]
 }

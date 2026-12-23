@@ -6,5 +6,6 @@
   "compilerOptions": {
     "types": ["node", "chrome"]
   },
-  "include": ["."]
+  "references": [{ "path": "../../worker" }],
+  "include": [".", "../../worker/test/workers-globals.d.ts"]
 }

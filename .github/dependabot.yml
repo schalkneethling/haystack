@@ -12,16 +12,20 @@ updates:
     # updates alike. vite-plus can't be grouped with its vite alias. See "Dependency updates"
     # in plans/haystack-v1-implementation-plan.md.
     groups:
-      # @cloudflare/vite-plugin requires a matching wrangler version.
+      # @cloudflare/vite-plugin requires a matching wrangler version, and @cloudflare/workers-types
+      # must match the workerd version wrangler generates worker-configuration.d.ts with
+      # (scripts/workers-types-pin.test.ts).
       cloudflare-workers:
         patterns:
           - "wrangler"
           - "@cloudflare/vite-plugin"
+          - "@cloudflare/workers-types"
       cloudflare-workers-security:
         applies-to: security-updates
         patterns:
           - "wrangler"
           - "@cloudflare/vite-plugin"
+          - "@cloudflare/workers-types"
       # The @varlock plugins require the varlock release they shipped with, and import its
       # internals.
       varlock:

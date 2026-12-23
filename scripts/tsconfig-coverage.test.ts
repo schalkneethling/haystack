@@ -1,42 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { dirname, join, relative, resolve } from "node:path";
 
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 
-const root = join(import.meta.dirname, "..");
-const tsc = join(root, "node_modules/.bin/tsc");
+import { fromConfig, referencedConfigs, root } from "./tsconfig-projects.ts";
 
 /**
  * Tracked tsconfig files that are never a program of their own: other configs only `extends`
  * them. Without `include` or `files`, such a config would cover the whole repository.
  */
 const extendOnlyConfigs = ["tsconfig.base.json"];
-
-/** The tsconfig as TypeScript resolves it, with `extends` applied and `include` expanded to `files`. */
-const showConfig = (project: string): { files?: string[]; references?: { path: string }[] } =>
-  JSON.parse(execFileSync(tsc, ["-p", project, "--showConfig"], { cwd: root, encoding: "utf8" }));
-
-/** A reference names a tsconfig file or a folder that holds a `tsconfig.json`. */
-const configPath = (reference: string) =>
-  reference.endsWith(".json") ? reference : join(reference, "tsconfig.json");
-
-/**
- * Every config reachable from the root tsconfig.json through `references`, followed through
- * nested references too, as paths relative to the repository. The root config is included.
- */
-const referencedConfigs = () => {
-  const found = new Map<string, ReturnType<typeof showConfig>>();
-  const visit = (config: string) => {
-    if (found.has(config)) return;
-    const resolved = showConfig(config);
-    found.set(config, resolved);
-    for (const { path } of resolved.references ?? []) {
-      visit(relative(root, resolve(root, dirname(config), configPath(path))));
-    }
-  };
-  visit("tsconfig.json");
-  return found;
-};
 
 const trackedFiles = (...patterns: string[]) =>
   execFileSync("git", ["ls-files", "-z", "--", ...patterns], { cwd: root, encoding: "utf8" })
@@ -66,7 +38,7 @@ describe("tsconfig coverage", () => {
 
     const covered = new Set(
       [...configs].flatMap(([config, { files = [] }]) =>
-        files.map((file) => relative(root, resolve(root, dirname(config), file))),
+        files.map((file) => fromConfig(config, file)),
       ),
     );
 

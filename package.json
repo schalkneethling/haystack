@@ -12,7 +12,8 @@
     "env:load": "varlock load",
     "repo:controls:check": "node scripts/repository-controls.mjs",
     "repo:controls:apply": "node scripts/repository-controls.mjs --apply",
-    "quality": "vp run -r types:check && vp check && vp test --passWithNoTests && vp run -r test:e2e && pnpm lint:styles && pnpm knip && pnpm env:load"
+    "types:programs": "node scripts/check-types.ts",
+    "quality": "vp run -r types:check && pnpm types:programs && vp check && vp test --passWithNoTests && vp run -r test:e2e && pnpm lint:styles && pnpm knip && pnpm env:load"
   },
   "devDependencies": {
     "@schalkneethling/stylelint-plugin-css-property-type-validator": "0.1.0-beta.1",

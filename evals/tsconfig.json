@@ -1,9 +1,11 @@
 // The evaluation scripts and the contract check, which run in Node. They import the Worker's
-// enrichment clients, so those are checked here with Node's types too, as apps/worker/test does.
+// enrichment clients, which this program reads through the Worker project's declarations, as
+// apps/worker/test does (#322).
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["."]
+  "references": [{ "path": "../apps/worker" }],
+  "include": [".", "../apps/worker/test/workers-globals.d.ts"]
 }
