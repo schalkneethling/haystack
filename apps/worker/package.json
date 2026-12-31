@@ -11,6 +11,7 @@
     "deploy": "vp build && wrangler deploy",
     "types": "wrangler types --strict-vars=false",
     "types:check": "wrangler types --strict-vars=false --check",
+    "secrets:sync": "node scripts/sync-secrets.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",

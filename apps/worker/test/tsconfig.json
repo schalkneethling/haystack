@@ -10,6 +10,7 @@
   "references": [{ "path": ".." }],
   "include": [
     ".",
+    "../scripts",
     "../vite.config.ts",
     "../drizzle.config.ts",
     "../playwright.config.ts",
