@@ -17,8 +17,7 @@ const REQUESTS = `
   const ask = (url) => fetch(url, { signal: AbortSignal.timeout(3000) }).then((r) => r.text(), () => "failed");
   const answer = await ask("https://pages.test/page");
   await ask("https://unplanned.example/");
-  process.stdout.write("RESULT" + JSON.stringify({ answer, unplanned: fixture.unplanned }));
-  process.exit(0);
+  process.stdout.write("RESULT" + JSON.stringify({ answer, unplanned: fixture.unplanned }), () => process.exit(0));
 `;
 
 describe("a test's process, in a shell that uses a proxy", () => {
