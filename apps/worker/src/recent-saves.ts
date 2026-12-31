@@ -2,10 +2,17 @@
 // moved it, so that the search page (#206) could take `/`.
 import { and, count, desc, eq, gt, or } from "drizzle-orm";
 import { ADDRESS_FORM_SCRIPT, addressFormCard, addressFormStatus } from "./address-form.ts";
-import { bookmarkCard, type CardBookmark, DELETE_DIALOG_SCRIPT } from "./bookmark-card.ts";
+import {
+  bookmarkCard,
+  type CardBookmark,
+  dateElement,
+  DELETE_DIALOG_SCRIPT,
+} from "./bookmark-card.ts";
 import { HELD_PATH } from "./bookmark-paths.ts";
 import type { Db } from "./db/client.ts";
 import { bookmarks } from "./db/schema.ts";
+import { type EnrichmentStopped, findEnrichmentStopped } from "./enrichment/enrichment-stopped.ts";
+import { readEnrichmentStateInputs } from "./enrichment/state-inputs.ts";
 import { errorCode } from "./error-code.ts";
 import { countBookmarksToReview, readReviewPolicy, type ReviewConfig } from "./held.ts";
 import { html, type SafeHtml } from "./html.ts";
@@ -70,21 +77,53 @@ export async function isInRecentSaves(
   return (newer?.n ?? 0) < RECENT_SAVES_LIMIT;
 }
 
+/** What the page says about the user's bookmarks' enrichment. */
+interface EnrichmentReport {
+  // How many bookmarks wait on /held.
+  toReview: number;
+  stopped: EnrichmentStopped | null;
+}
+
 /**
- * How many of the user's bookmarks wait on /held, or 0 when the configuration the state depends
- * on can't be read. /held throws for that, as the sweep does, because it can't tell which
- * bookmarks to show. The saved links page doesn't need the state to save or list links, so it
- * logs the error's code and goes on without the link.
+ * Reads the user's bookmarks' enrichment state, in one query. When the configuration the state
+ * depends on can't be read, it reports nothing. /held throws for that, as the sweep does, because
+ * it can't tell which bookmarks to show. The saved links page doesn't need the state to save or
+ * list links, so it logs the error's code and goes on without the link and the warning.
  */
-async function countToReview(db: Db, userId: string, config: ReviewConfig): Promise<number> {
+async function readEnrichmentReport(
+  db: Db,
+  userId: string,
+  config: ReviewConfig,
+): Promise<EnrichmentReport> {
   let policy;
   try {
     policy = readReviewPolicy(config);
   } catch (error) {
     console.error("Review count skipped:", errorCode(error));
-    return 0;
+    return { toReview: 0, stopped: null };
   }
-  return countBookmarksToReview(db, userId, policy);
+  const inputs = await readEnrichmentStateInputs(db, userId, policy.schemaVersion);
+  return {
+    toReview: countBookmarksToReview(inputs, policy),
+    stopped: await findEnrichmentStopped(db, inputs, policy, Date.now()),
+  };
+}
+
+// Shown only when enrichment has stopped (#336), before the link to /held. It isn't an alert or a
+// message in the message bar, because it is about the list, it is there on every load until
+// enrichment works again, and Close would hide it. The cause is only in the Worker's log, so the
+// text says where to look rather than what is wrong.
+function stoppedWarning(stopped: EnrichmentStopped | null): SafeHtml | null {
+  if (stopped === null) {
+    return null;
+  }
+  const { waiting, lastEnrichedAt } = stopped;
+  const last =
+    lastEnrichedAt === null
+      ? null
+      : html` A link was last described on ${dateElement(lastEnrichedAt)}.`;
+  return html`
+      <p class="callout"><strong>Haystack seems to have stopped describing new links.</strong> ${waiting} ${waiting === 1 ? "link is" : "links are"} waiting, and can't appear in search until described.${last} A service may have rejected Haystack's key. The Worker's log has the cause.</p>`;
 }
 
 // Shown only when there is something to review, before the notice and the list.
@@ -115,7 +154,7 @@ export async function showRecentSaves(
     .where(eq(bookmarks.userId, userId))
     .orderBy(desc(bookmarks.createdAt), desc(bookmarks.id))
     .limit(RECENT_SAVES_LIMIT + 1);
-  const [rows, reviewCount] = await Promise.all([listed, countToReview(db, userId, config)]);
+  const [rows, report] = await Promise.all([listed, readEnrichmentReport(db, userId, config)]);
   const saves = rows.slice(0, RECENT_SAVES_LIMIT);
   const message = outcome === null ? null : html`<p>${outcome.message}</p>`;
   return htmlResponse(
@@ -125,7 +164,7 @@ export async function showRecentSaves(
     html`<h1 id="list-heading">Saved links</h1>
       ${messageBar(html`<div id="list-status" class="status" role="status">${message}</div>`, addressFormStatus(), SENSITIVE_NOTICE)}
       ${addressFormCard()}
-      <h2 id="${SAVED_LIST_HEADING_ID}" class="cards-heading">Recently saved</h2>${reviewLink(reviewCount)}
+      <h2 id="${SAVED_LIST_HEADING_ID}" class="cards-heading">Recently saved</h2>${stoppedWarning(report.stopped)}${reviewLink(report.toReview)}
       ${list(saves, rows.length > RECENT_SAVES_LIMIT)}`,
     200,
     {

@@ -85,6 +85,20 @@ Feature: The saved links list
     When I open my saved links
     Then I see all 50, and no note about the limit
 
+  @integration:apps/worker/test/enrichment-stopped.test.ts
+  @playwright:apps/worker/e2e/design.e2e.ts
+  Scenario: Haystack has stopped describing links
+    When a service rejects Haystack's key, nothing shows on the review page, so
+    the saved links page says that something is wrong. A long queue that
+    Haystack is still working through shows no warning.
+
+    Given Haystack last described a link on 21 December 2026
+    And 6 links I saved after that wait to be described, one of them for more than 3 hours
+    When I open my saved links
+    Then under the heading "Recently saved" it says "Haystack seems to have stopped describing new links. 6 links are waiting, and can't appear in search until described. A link was last described on December 21, 2026. A service may have rejected Haystack's key. The Worker's log has the cause."
+    When Haystack describes one of them, and I open my saved links again
+    Then the warning is gone
+
   @voiceover:apps/worker/e2e/recent-saves.voiceover.ts
   Scenario: Moving through the list with a screen reader
     Given I use VoiceOver
