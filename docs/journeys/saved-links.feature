@@ -95,7 +95,7 @@ Feature: The saved links list
     Given Haystack last described a link on 21 December 2026
     And 6 links I saved after that wait to be described, one of them for more than 3 hours
     When I open my saved links
-    Then under the heading "Recently saved" it says "Haystack seems to have stopped describing new links. 6 links are waiting, and can't appear in search until described. A link was last described on December 21, 2026. A service may have rejected Haystack's key. The Worker's log has the cause."
+    Then under the heading "Recently saved" it says "Haystack seems to have stopped describing new links. 6 links are waiting, and can't appear in search until described. A link was last described on December 21, 2026. A service may have rejected Haystack's key. Check the Worker's log and its hourly runs."
     When Haystack describes one of them, and I open my saved links again
     Then the warning is gone
 

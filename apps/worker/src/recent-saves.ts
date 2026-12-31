@@ -111,8 +111,9 @@ async function readEnrichmentReport(
 
 // Shown only when enrichment has stopped (#336), before the link to /held. It isn't an alert or a
 // message in the message bar, because it is about the list, it is there on every load until
-// enrichment works again, and Close would hide it. The cause is only in the Worker's log, so the
-// text says where to look rather than what is wrong.
+// enrichment works again, and Close would hide it. The cause is in the
+// Worker's log, unless the hourly runs never happened, so the text says where to look rather than
+// what is wrong.
 function stoppedWarning(stopped: EnrichmentStopped | null): SafeHtml | null {
   if (stopped === null) {
     return null;
@@ -123,7 +124,7 @@ function stoppedWarning(stopped: EnrichmentStopped | null): SafeHtml | null {
       ? null
       : html` A link was last described on ${dateElement(lastEnrichedAt)}.`;
   return html`
-      <p class="callout"><strong>Haystack seems to have stopped describing new links.</strong> ${waiting} ${waiting === 1 ? "link is" : "links are"} waiting, and can't appear in search until described.${last} A service may have rejected Haystack's key. The Worker's log has the cause.</p>`;
+      <p class="callout"><strong>Haystack seems to have stopped describing new links.</strong> ${waiting} ${waiting === 1 ? "link is" : "links are"} waiting, and can't appear in search until described.${last} A service may have rejected Haystack's key. Check the Worker's log and its hourly runs.</p>`;
 }
 
 // Shown only when there is something to review, before the notice and the list.

@@ -85,6 +85,8 @@ describe("the warning that enrichment has stopped", () => {
     const main = mainContent(markup);
     expect(main).toContain(WARNING);
     expect(main).toContain("3 links are waiting");
+    // The cause can be a sweep that never ran, which logs nothing, so the text names both.
+    expect(main).toContain("Check the Worker's log and its hourly runs.");
     expect(main).toContain(`<time datetime="${new Date(lastEnriched).toISOString()}">`);
     // Under the list's heading, before the list.
     expect(main.indexOf('id="saved-list-heading"')).toBeLessThan(main.indexOf(WARNING));
