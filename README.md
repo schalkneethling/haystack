@@ -55,6 +55,15 @@ The references point at the owner's 1Password account and its `dev` vault, so ru
 
 The tests need none of this: they run without secrets, and so does CI.
 
+The deployed Worker has its own copy of the secrets, in Cloudflare. After you change one in 1Password, copy it there, or production keeps using the old value:
+
+```sh
+vp -C apps/worker run secrets:sync                    # every secret
+vp -C apps/worker run secrets:sync ANTHROPIC_API_KEY  # only this one
+```
+
+It changes production straight away, without a deploy. Wrangler must be signed in first (`vp -C apps/worker exec wrangler login`). "Deploys" in [the implementation plan](plans/haystack-v1-implementation-plan.md) explains how it works.
+
 ## Running Haystack locally
 
 Start the Worker:
