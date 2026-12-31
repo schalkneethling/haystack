@@ -165,6 +165,16 @@ describe("secrets:sync", { timeout: 30_000 }, () => {
     expect(status).toBe(0);
   });
 
+  // `varlock run` sets both, and __VARLOCK_ENV holds every resolved value as plain JSON.
+  it.each(["__VARLOCK_RUN", "__VARLOCK_ENV"])("refuses to run when varlock set %s", (name) => {
+    const { status, output } = syncSecrets([], { [name]: JSON.stringify({ GITHUB_TOKEN }) });
+
+    expect(output).toContain("outside `varlock run`");
+    expect(output).not.toContain(GITHUB_TOKEN);
+    expect(status).toBe(1);
+    expect(wranglerCall()).toBeUndefined();
+  });
+
   // With it off, Wrangler writes each request's body to its log file.
   it("keeps Wrangler's log sanitizing on", () => {
     syncSecrets([], { WRANGLER_LOG_SANITIZE: "false" });

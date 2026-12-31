@@ -115,6 +115,11 @@ delete process.env.CLOUDFLARE_ENV;
 process.env.WRANGLER_LOG_SANITIZE = "true";
 
 try {
+  if (process.env.__VARLOCK_RUN || process.env.__VARLOCK_ENV) {
+    throw new SyncError(
+      "Run secrets:sync outside `varlock run`, which puts the values in the environment.",
+    );
+  }
   const required = requiredSecrets();
   const names = secretsToSync(process.argv.slice(2), required);
   const env = environmentWithout(required);
