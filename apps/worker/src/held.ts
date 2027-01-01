@@ -19,11 +19,7 @@ import type { Db } from "./db/client.ts";
 import { bookmarks, enrichmentFailures } from "./db/schema.ts";
 import type { EnrichmentFailureReason, EnrichmentStep } from "./enrichment/enrich-bookmark.ts";
 import { ENRICHMENT_SCHEMA_VERSION } from "./enrichment/enrichment-schema.ts";
-import {
-  collectStateInputs,
-  readEnrichmentStateInputs,
-  selectStateInputRows,
-} from "./enrichment/state-inputs.ts";
+import { collectStateInputs, selectStateInputRows } from "./enrichment/state-inputs.ts";
 import {
   deriveEnrichmentState,
   type EnrichmentState,
@@ -71,13 +67,11 @@ function reviewKind(
   return state === "held" || state === "failed" ? state : undefined;
 }
 
-/** How many of the user's bookmarks are Held or Failed, for the link on the saved links page. */
-export async function countBookmarksToReview(
-  db: Db,
-  userId: string,
+/** How many of the bookmarks are Held or Failed, for the link on the saved links page. */
+export function countBookmarksToReview(
+  inputs: readonly EnrichmentStateInputs[],
   policy: EnrichmentStatePolicy,
-): Promise<number> {
-  const inputs = await readEnrichmentStateInputs(db, userId, policy.schemaVersion);
+): number {
   return inputs.filter((bookmark) => reviewKind(bookmark, policy) !== undefined).length;
 }
 

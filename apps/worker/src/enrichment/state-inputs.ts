@@ -103,6 +103,14 @@ export function selectStateInputRows<Extra extends SelectedFields>(
     .orderBy(asc(bookmarks.createdAt), asc(bookmarks.id), asc(enrichments.schemaVersion));
 }
 
+/** A bookmark's state inputs, with what says since when it has been due (enrichment-stopped.ts). */
+export interface DueInputs extends BookmarkEnrichmentStateInputs {
+  createdAt: number;
+  // The failure record's, or NULL without one.
+  consecutiveFailures: number | null;
+  lastAttemptAt: number | null;
+}
+
 /**
  * The state inputs of each of the user's bookmarks, oldest first, in one query. Only the
  * failure record at `schemaVersion` is read, and deriveEnrichmentState refuses the inputs
@@ -112,9 +120,13 @@ export async function readEnrichmentStateInputs(
   db: Db,
   userId: string,
   schemaVersion: number,
-): Promise<BookmarkEnrichmentStateInputs[]> {
+): Promise<DueInputs[]> {
   return collectStateInputs(
-    await selectStateInputRows(db, userId, schemaVersion, {}),
+    await selectStateInputRows(db, userId, schemaVersion, {
+      createdAt: bookmarks.createdAt,
+      consecutiveFailures: enrichmentFailures.consecutiveFailures,
+      lastAttemptAt: enrichmentFailures.lastAttemptAt,
+    }),
     schemaVersion,
   );
 }

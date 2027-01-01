@@ -27,6 +27,8 @@
 // inserts (#133, enrich-on-save.ts). That stays a log line, with no request to any service, only
 // because enrichBookmark checks the configuration of every service a bookmark could need before
 // its first request.
+// First, because Wrangler reads the proxy variables as it loads.
+import "./no-proxy.ts";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -20,8 +20,13 @@ const SAVED_DATE = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: 
 
 /** "Saved" and the date, for the first line of a card. */
 export function savedDate(createdAt: number): SafeHtml {
-  const saved = new Date(createdAt);
-  return html`Saved <time datetime="${saved.toISOString()}">${SAVED_DATE.format(saved)}</time>`;
+  return html`Saved ${dateElement(createdAt)}`;
+}
+
+/** A moment as the date the cards show, in a `<time>` with the exact time. */
+export function dateElement(at: number): SafeHtml {
+  const date = new Date(at);
+  return html`<time datetime="${date.toISOString()}">${SAVED_DATE.format(date)}</time>`;
 }
 
 /**
