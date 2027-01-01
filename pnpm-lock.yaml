@@ -274,14 +274,14 @@ importers:
         specifier: 5.20261127.1
         version: 5.20261127.1
       '@guidepup/guidepup':
-        specifier: ^0.40.0
-        version: 0.40.0(supports-color@10.2.2)
+        specifier: ^0.41.1
+        version: 0.41.1(supports-color@10.2.2)
       '@guidepup/playwright':
-        specifier: ^0.21.0
-        version: 0.21.0(@guidepup/guidepup@0.40.0(supports-color@10.2.2))(@playwright/test@1.64.1)
+        specifier: ^0.22.0
+        version: 0.22.0(@guidepup/guidepup@0.41.1(supports-color@10.2.2))(@playwright/test@1.64.1)
       '@guidepup/setup':
-        specifier: ^0.29.3
-        version: 0.29.3(supports-color@10.2.2)
+        specifier: ^0.30.0
+        version: 0.30.0(supports-color@10.2.2)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.64.1
@@ -1197,20 +1197,23 @@ packages:
     resolution: {integrity: sha512-PyUXQWB42s4jBli435TDiYuVsadwRHnMc27YaLouINktvTWsL3FcKrRMGawTayFk46X+n5bE23RjUTWQwrukWw==}
     engines: {node: '>= 0.10.0'}
 
-  '@guidepup/guidepup@0.40.0':
-    resolution: {integrity: sha512-Rnrs6FCOa+v9q2jMyXeBTOHNIaMv3lCcE8Uq1HN8JIymbqpx59wct3VRyvhQYIStqW7uhmSjHiFE8ERCV3cc0w==}
+  '@guidepup/guidepup@0.41.1':
+    resolution: {integrity: sha512-PVDNHzKXhIuZAtNHdiCnMyq5wFywv5D8H5G4lYE1WGbUoZjkcyE4Er7IbiqZA29WZtsLnKpc4Y1oqUVR2TnUEA==}
+    engines: {node: '>=24'}
 
-  '@guidepup/playwright@0.21.0':
-    resolution: {integrity: sha512-1sXOcSgfTz8pNEfGWcpeihmc6I+jr9CTbBnwypLlFHlHxDA5im3dJk6QJp8GBhh31K/VOtiwZ3/ZZy6hDYxi5w==}
+  '@guidepup/playwright@0.22.0':
+    resolution: {integrity: sha512-Hl9s5WIROeXoWc9dB/WfN/0JkpZaBEuTs3IP5EUDXSRoKik0DVxvcbuiGfrcYfmWzewPIpM6ApIalOfobjg4DQ==}
+    engines: {node: '>=24'}
     peerDependencies:
-      '@guidepup/guidepup': '>=0.38.0'
+      '@guidepup/guidepup': '>=0.40.0'
       '@playwright/test': '>=1.62.1'
 
   '@guidepup/record@0.3.0':
     resolution: {integrity: sha512-0PyoVl9yt/k34oYCWoo3WUKy452zsJDrz1xOq0SKeQM0RDD8M1emTRNEjuFU7+/BpZHisWaNXRRGIrnGvEkizg==}
 
-  '@guidepup/setup@0.29.3':
-    resolution: {integrity: sha512-p5rPR0e2aaFNsfod+YpHLm/7BAQ7bZm7c44Dq4Hxe72+890kiWUEYr998eCYPeTxWbVb9Pr9cl7lRAIjnuDkKQ==}
+  '@guidepup/setup@0.30.0':
+    resolution: {integrity: sha512-mmc3hDyRVp+Sa+4vfKOYNcUSebTVKW4YRO4ZVbQi1atjJlKgnHHPtIPp298d42/LrDVAL8J3nCl6PEN4sYIdCQ==}
+    engines: {node: '>=24'}
     hasBin: true
 
   '@html-validate/stylish@6.1.0':
@@ -5364,7 +5367,7 @@ snapshots:
 
   '@fregante/relaxed-json@2.0.0': {}
 
-  '@guidepup/guidepup@0.40.0(supports-color@10.2.2)':
+  '@guidepup/guidepup@0.41.1(supports-color@10.2.2)':
     dependencies:
       dbus-native: 0.15.2
       debug: 4.4.3(supports-color@10.2.2)
@@ -5372,9 +5375,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@guidepup/playwright@0.21.0(@guidepup/guidepup@0.40.0(supports-color@10.2.2))(@playwright/test@1.64.1)':
+  '@guidepup/playwright@0.22.0(@guidepup/guidepup@0.41.1(supports-color@10.2.2))(@playwright/test@1.64.1)':
     dependencies:
-      '@guidepup/guidepup': 0.40.0(supports-color@10.2.2)
+      '@guidepup/guidepup': 0.41.1(supports-color@10.2.2)
       '@playwright/test': 1.64.1
 
   '@guidepup/record@0.3.0(supports-color@10.2.2)':
@@ -5384,7 +5387,7 @@ snapshots:
       - supports-color
     optional: true
 
-  '@guidepup/setup@0.29.3(supports-color@10.2.2)':
+  '@guidepup/setup@0.30.0(supports-color@10.2.2)':
     dependencies:
       chalk: 4.1.2
       commander: 15.0.0
