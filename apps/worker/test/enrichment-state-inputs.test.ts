@@ -49,7 +49,7 @@ async function read(owner = userId) {
 
 describe("readEnrichmentStateInputs", () => {
   it("reads a bookmark with no enrichment and no failure record", async () => {
-    const id = await save("a");
+    const id = await save("a", { createdAt: 1_000 });
     expect(await read()).toEqual([
       {
         bookmarkId: id,
@@ -58,6 +58,9 @@ describe("readEnrichmentStateInputs", () => {
         enrichmentVersions: [],
         failure: null,
         failureVersion: SCHEMA_VERSION,
+        createdAt: 1_000,
+        consecutiveFailures: null,
+        lastAttemptAt: null,
       },
     ]);
   });

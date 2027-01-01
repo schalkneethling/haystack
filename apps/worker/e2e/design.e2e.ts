@@ -465,6 +465,29 @@ for (const [colorScheme, ground] of [
         await expectNoViolations(page);
       });
 
+      // Both callouts, one after the other (#336). The Worker's database is shared by the tests of
+      // a process, so any enrichment another test stored is made old as well.
+      test("the saved links page when enrichment has stopped", async ({ page, run }) => {
+        const url = `https://example.com/axe-stopped-${colorScheme}`;
+        await saveThroughForm(page, url, "Waiting guide");
+        await saveFailed(page, run, `${url}-failed`, "Failed guide");
+        const fiveHoursAgo = Date.now() - 5 * 60 * 60 * 1000;
+        await run("UPDATE enrichments SET created_at = ?", fiveHoursAgo);
+        await run(
+          "DELETE FROM enrichment_failures WHERE bookmark_id IN (SELECT id FROM bookmarks WHERE url = ?)",
+          url,
+        );
+        await run("UPDATE bookmarks SET created_at = ? WHERE url = ?", fiveHoursAgo, url);
+        await page.goto("/saved-links");
+        await expect(
+          page.getByText("Haystack seems to have stopped describing new links."),
+        ).toBeVisible();
+        await expect(page.getByRole("link", { name: "Review 1 link" })).toBeVisible();
+        await expectNoViolations(page);
+        await page.setViewportSize({ width: 320, height: 640 });
+        await expectNoHorizontalScroll(page);
+      });
+
       test("the recent saves list with the delete dialog open", async ({ page }) => {
         await openDeleteDialog(page, `https://example.com/axe-${colorScheme}`, "A guide");
         await expectNoViolations(page);
